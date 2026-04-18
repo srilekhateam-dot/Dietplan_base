@@ -1,0 +1,1567 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>NutriPlan — Personalized Diet Planner</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"/>
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@300;400;500;600&family=Fraunces:ital,wght@0,300;0,600;1,300&display=swap" rel="stylesheet"/>
+<style>
+  :root {
+    --teal: #1a9e8f;
+    --teal-light: #e6f7f5;
+    --teal-dark: #14786c;
+    --bg: #f5f6f8;
+    --white: #ffffff;
+    --text: #1c2230;
+    --muted: #6b7280;
+    --border: #e2e5ea;
+    --card-shadow: 0 2px 16px rgba(0,0,0,0.07);
+    --radius: 16px;
+    --radius-sm: 10px;
+  }
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+  html { scroll-behavior: smooth; }
+  body { font-family: 'DM Sans', sans-serif; background: var(--bg); color: var(--text); font-size: 15px; line-height: 1.6; }
+
+  .landing-overview { background: linear-gradient(160deg, #f0faf9 0%, #f5f6f8 70%); border-bottom: 1px solid var(--border); padding: 52px 24px 36px; }
+  .landing-inner { max-width: 1000px; margin: 0 auto; display: grid; grid-template-columns: 1fr 1fr; gap: 40px; align-items: start; }
+  .landing-badge { display: inline-block; background: var(--teal-light); color: var(--teal-dark); font-size: 11px; font-weight: 700; letter-spacing: 1px; text-transform: uppercase; padding: 4px 12px; border-radius: 20px; margin-bottom: 14px; }
+  .landing-title { font-family: 'Fraunces', serif; font-size: clamp(1.7rem, 4vw, 2.4rem); font-weight: 600; line-height: 1.2; color: var(--text); margin-bottom: 14px; }
+  .landing-title em { color: var(--teal); font-style: italic; }
+  .landing-desc { color: #374151; font-size: 14.5px; line-height: 1.75; margin-bottom: 20px; }
+  .landing-nutrients { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 20px; }
+  .ln-chip { padding: 6px 14px; border-radius: 50px; background: var(--white); border: 1.5px solid var(--border); font-size: 13px; font-weight: 500; color: var(--text); text-decoration: none; transition: all 0.2s; }
+  .ln-chip:hover { background: var(--teal); border-color: var(--teal); color: #fff; }
+  .landing-readmore { display: inline-flex; align-items: center; gap: 6px; color: var(--teal); font-weight: 600; font-size: 14px; text-decoration: none; border-bottom: 1.5px solid var(--teal); padding-bottom: 2px; }
+  .landing-cards { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; }
+  .ln-card { background: var(--white); border: 1.5px solid var(--border); border-radius: var(--radius-sm); padding: 18px 14px; text-align: center; transition: all 0.2s; }
+  .ln-card:hover { border-color: var(--teal); transform: translateY(-2px); box-shadow: 0 4px 16px rgba(26,158,143,0.1); }
+  .ln-card-icon { font-size: 1.8rem; margin-bottom: 6px; }
+  .ln-card-name { font-weight: 700; font-size: 13px; color: var(--text); margin-bottom: 3px; }
+  .ln-card-sub { font-size: 11.5px; color: var(--muted); }
+  .landing-cta-row { text-align: center; margin-top: 32px; }
+  .btn-get-started { display: inline-block; background: var(--teal); color: #fff; text-decoration: none; padding: 13px 36px; border-radius: var(--radius-sm); font-family: 'DM Sans', sans-serif; font-size: 15px; font-weight: 600; transition: background 0.2s, transform 0.15s; }
+  .btn-get-started:hover { background: var(--teal-dark); transform: translateY(-1px); }
+
+  nav { position: sticky; top: 0; z-index: 100; background: var(--white); border-bottom: 1px solid var(--border); display: flex; align-items: center; justify-content: space-between; padding: 0 32px; height: 60px; box-shadow: 0 1px 8px rgba(0,0,0,0.06); }
+  .nav-brand { font-family: 'Fraunces', serif; font-size: 1.3rem; color: var(--teal); font-weight: 600; letter-spacing: -0.5px; text-decoration: none; }
+  .nav-brand span { color: var(--text); font-weight: 300; font-style: italic; }
+  .nav-links { display: flex; gap: 6px; }
+  .nav-links a { text-decoration: none; color: var(--muted); font-size: 13.5px; font-weight: 500; padding: 6px 14px; border-radius: 20px; transition: all 0.2s; }
+  .nav-links a:hover, .nav-links a.active { background: var(--teal-light); color: var(--teal); }
+
+  .hero { text-align: center; padding: 40px 24px 32px; background: linear-gradient(160deg, #f0faf9 0%, #f5f6f8 60%); border-bottom: 1px solid var(--border); }
+  .hero h1 { font-family: 'Fraunces', serif; font-size: clamp(1.5rem, 4vw, 2.2rem); font-weight: 600; color: var(--text); line-height: 1.2; margin-bottom: 8px; }
+  .hero h1 em { color: var(--teal); font-style: italic; }
+  .hero p { color: var(--muted); max-width: 460px; margin: 0 auto; font-size: 14.5px; }
+
+  .progress-wrap { max-width: 1120px; margin: 0 auto 10px; display: flex; gap: 8px; align-items: center; }
+  .progress-step { flex: 1; height: 4px; border-radius: 4px; background: var(--border); transition: background 0.5s; }
+  .progress-step.done { background: var(--teal); }
+  .progress-label { font-size: 11px; font-weight: 600; color: var(--muted); letter-spacing: 0.5px; text-align: center; margin-bottom: 20px; text-transform: uppercase; max-width: 1120px; margin-left: auto; margin-right: auto; }
+  .progress-area { max-width: 1120px; margin: 0 auto; padding: 20px 24px 0; }
+
+  .page-outer { max-width: 1350px; margin: 0 auto; padding: 0 10px 100px; display: block; }
+  .form-column { min-width: 0; }
+
+  .card { background: var(--white); border-radius: var(--radius); box-shadow: var(--card-shadow); padding: 32px; border: 1px solid var(--border); width: 100%; max-width: 1100px; margin-left: auto; margin-right: auto; margin-bottom: 28px; }
+  .step-label { font-size: 11px; font-weight: 700; letter-spacing: 1px; text-transform: uppercase; color: var(--teal); margin-bottom: 6px; }
+  .section-title { font-family: 'Fraunces', serif; font-size: 1.25rem; font-weight: 600; color: var(--text); margin-bottom: 24px; }
+
+  .form-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 18px; }
+  .form-group { display: flex; flex-direction: column; gap: 6px; }
+  .form-group.full { grid-column: 1 / -1; }
+  .form-group label { font-size: 12.5px; font-weight: 600; color: var(--text); }
+  .form-group input, .form-group select, .form-group textarea { border: 1.5px solid var(--border); border-radius: var(--radius-sm); padding: 10px 14px; font-family: 'DM Sans', sans-serif; font-size: 14px; color: var(--text); background: var(--bg); outline: none; transition: border-color 0.2s, box-shadow 0.2s; width: 100%; }
+  .form-group input:focus, .form-group select:focus, .form-group textarea:focus { border-color: var(--teal); box-shadow: 0 0 0 3px rgba(26,158,143,0.12); background: var(--white); }
+  .form-group textarea { resize: vertical; min-height: 80px; }
+
+  .phone-input-wrap { display: flex; border: 1.5px solid var(--border); border-radius: var(--radius-sm); overflow: hidden; background: var(--bg); transition: border-color 0.2s, box-shadow 0.2s; }
+  .phone-input-wrap:focus-within { border-color: var(--teal); box-shadow: 0 0 0 3px rgba(26,158,143,0.12); background: var(--white); }
+  .phone-prefix { display: flex; align-items: center; gap: 6px; padding: 10px 12px; background: #f0f2f4; border-right: 1.5px solid var(--border); font-size: 13px; font-weight: 600; color: var(--text); white-space: nowrap; user-select: none; }
+  .phone-input-wrap input { border: none !important; border-radius: 0 !important; background: transparent !important; box-shadow: none !important; flex: 1; }
+  .contact-hint { display: flex; align-items: center; gap: 6px; font-size: 11.5px; color: var(--muted); margin-top: 5px; padding: 5px 10px; background: #f0faf9; border-radius: 6px; border: 1px solid #c8ede9; width: 100%; grid-column: 1 / -1; }
+  .contact-row { grid-column: 1 / -1; display: grid; grid-template-columns: 1fr 1fr; gap: 18px; }
+
+  .btn-primary { background: var(--teal); color: #fff; border: none; border-radius: var(--radius-sm); padding: 13px 32px; font-family: 'DM Sans', sans-serif; font-size: 15px; font-weight: 600; cursor: pointer; transition: background 0.2s, transform 0.15s; display: block; width: 100%; margin-top: 24px; }
+  .btn-primary:hover { background: var(--teal-dark); transform: translateY(-1px); }
+  .btn-primary:disabled { background: var(--muted); transform: none; cursor: not-allowed; }
+  .btn-secondary { background: var(--bg); color: var(--muted); border: 1.5px solid var(--border); border-radius: var(--radius-sm); padding: 12px 32px; font-family: 'DM Sans', sans-serif; font-size: 15px; font-weight: 600; cursor: pointer; transition: all 0.2s; width: 100%; margin-top: 10px; }
+  .btn-secondary:hover { border-color: var(--teal); color: var(--teal); background: var(--teal-light); }
+
+  .results-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; margin-bottom: 6px; }
+  .metric-card { background: var(--bg); border-radius: var(--radius-sm); padding: 20px 16px; text-align: center; border: 1px solid var(--border); }
+  .metric-label { font-size: 10px; font-weight: 700; letter-spacing: 1px; text-transform: uppercase; color: var(--muted); margin-bottom: 8px; }
+  .metric-value { font-family: 'Fraunces', serif; font-size: 2rem; font-weight: 600; color: var(--teal); line-height: 1; margin-bottom: 4px; }
+  .metric-sub { font-size: 12px; color: var(--muted); }
+
+  .bmi-bar-wrap { margin-top: 14px; }
+  .bmi-bar-track { position: relative; height: 10px; border-radius: 6px; margin-bottom: 6px; overflow: visible; background: linear-gradient(to right, #5bc8f5 0% 23%, #60d394 23% 50%, #f4a742 50% 75%, #e74c3c 75% 100%); }
+  .bmi-marker-pin { position: absolute; top: 50%; transform: translate(-50%, -50%); width: 18px; height: 18px; border-radius: 50%; background: var(--white); border: 3px solid #1c2230; box-shadow: 0 2px 8px rgba(0,0,0,0.3); transition: left 0.8s cubic-bezier(.4,0,.2,1), border-color 0.4s; z-index: 2; }
+  .bmi-zones { display: flex; font-size: 9.5px; margin-top: 2px; }
+  .bmi-zone { flex: 1; text-align: center; font-weight: 600; }
+  .bmi-zone:first-child { text-align: left; }
+  .bmi-zone:last-child { text-align: right; }
+  .bmi-cat-label { margin-top: 6px; font-size: 12px; font-weight: 700; text-align: center; }
+
+  .chip-group { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 10px; }
+  .chip { padding: 8px 18px; border-radius: 50px; border: 1.5px solid var(--border); background: var(--bg); font-family: 'DM Sans', sans-serif; font-size: 13.5px; font-weight: 500; color: var(--text); cursor: pointer; transition: all 0.2s; user-select: none; }
+  .chip:hover { border-color: var(--teal); color: var(--teal); }
+  .chip.active { background: var(--teal); border-color: var(--teal); color: #fff; }
+
+  .time-chip-group { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 10px; }
+  .time-chip { padding: 10px 20px; border-radius: 50px; border: 1.5px solid var(--border); background: var(--bg); font-family: 'DM Sans', sans-serif; font-size: 13.5px; font-weight: 500; color: var(--text); cursor: pointer; transition: all 0.2s; user-select: none; display: flex; align-items: center; gap: 7px; }
+  .time-chip:hover { border-color: var(--teal); color: var(--teal); background: var(--teal-light); }
+  .time-chip.active { background: var(--teal); border-color: var(--teal); color: #fff; }
+  .tc-hrs { font-size: 11px; opacity: 0.7; }
+  .time-chip-hint { font-size: 11.5px; color: var(--muted); margin-top: 8px; display: flex; align-items: center; gap: 5px; }
+
+  .accordion-item { border: 1.5px solid var(--border); border-radius: var(--radius-sm); margin-bottom: 12px; overflow: hidden; }
+  .accordion-header { display: flex; justify-content: space-between; align-items: center; padding: 16px 20px; cursor: pointer; font-weight: 600; font-size: 14.5px; background: var(--bg); transition: background 0.2s; user-select: none; }
+  .accordion-header:hover { background: var(--teal-light); }
+  .accordion-header .chevron { transition: transform 0.3s; font-size: 12px; color: var(--muted); }
+  .accordion-header.open .chevron { transform: rotate(180deg); }
+  .accordion-body { max-height: 0; overflow: hidden; transition: max-height 0.4s ease, padding 0.3s; padding: 0 20px; background: var(--white); }
+  .accordion-body.open { max-height: 500px; padding: 18px 20px; }
+
+  .yn-toggle { display: flex; gap: 10px; margin: 10px 0 14px; }
+  .yn-btn { padding: 7px 22px; border-radius: 50px; border: 1.5px solid var(--border); background: var(--bg); font-family: 'DM Sans', sans-serif; font-size: 13px; font-weight: 600; cursor: pointer; transition: all 0.2s; }
+  .yn-btn.yes.active { background: var(--teal); border-color: var(--teal); color: #fff; }
+  .yn-btn.no.active { background: #f44336; border-color: #f44336; color: #fff; }
+
+  .health-conditions-wrap { border: 1.5px solid var(--border); border-radius: var(--radius-sm); background: var(--bg); overflow: hidden; }
+  .health-dd-trigger { padding: 10px 14px; cursor: pointer; display: flex; justify-content: space-between; align-items: center; font-size: 14px; color: var(--muted); user-select: none; }
+  .health-dd-trigger:hover { background: var(--teal-light); color: var(--teal); }
+  .health-dd-list { display: none; border-top: 1.5px solid var(--border); background: var(--white); max-height: 260px; overflow-y: auto; padding: 6px 0; }
+  .health-dd-list.open { display: block; }
+  .health-option { padding: 10px 16px; font-size: 13.5px; cursor: pointer; display: flex; align-items: center; gap: 10px; transition: background 0.15s; }
+  .health-option:hover { background: var(--teal-light); }
+  .health-option input[type="checkbox"] { accent-color: var(--teal); width: 15px; height: 15px; flex-shrink: 0; cursor: pointer; }
+  .health-option-other-input { margin: 0 16px 12px; border: 1.5px solid var(--border); border-radius: var(--radius-sm); padding: 8px 12px; font-family: 'DM Sans', sans-serif; font-size: 13.5px; color: var(--text); background: var(--bg); outline: none; width: calc(100% - 32px); display: none; }
+  .health-option-other-input:focus { border-color: var(--teal); background: var(--white); }
+  .selected-tags { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px; }
+  .tag { background: var(--teal-light); color: var(--teal-dark); border-radius: 20px; padding: 3px 10px 3px 12px; font-size: 12px; font-weight: 600; display: flex; align-items: center; gap: 5px; }
+  .tag-x { cursor: pointer; font-weight: 700; color: var(--teal); }
+
+  .error-msg { font-size: 11.5px; color: #e74c3c; margin-top: 3px; display: none; }
+  .form-group.has-error input, .form-group.has-error select { border-color: #e74c3c; }
+  .form-group.has-error .error-msg { display: block; }
+
+  .submit-row { display: flex; gap: 14px; margin-top: 24px; }
+  .submit-row .btn-primary, .submit-row .btn-secondary { margin: 0; }
+
+  .read-more-link { display: inline-flex; align-items: center; gap: 6px; color: var(--teal); font-weight: 600; font-size: 13.5px; text-decoration: none; margin-top: 10px; padding: 6px 0; border-bottom: 1.5px solid transparent; transition: border-color 0.2s; }
+  .read-more-link:hover { border-color: var(--teal); }
+
+  .consent-box { display: flex; align-items: flex-start; gap: 12px; background: #f0faf9; border: 1.5px solid #c8ede9; border-radius: var(--radius-sm); padding: 14px 16px; margin-top: 20px; cursor: pointer; }
+  .consent-box input[type="checkbox"] { accent-color: var(--teal); width: 17px; height: 17px; flex-shrink: 0; margin-top: 2px; cursor: pointer; }
+  .consent-box label { font-size: 13px; color: #374151; line-height: 1.5; cursor: pointer; }
+  .consent-box label strong { color: var(--teal-dark); }
+  .whatsapp-icon { color: #25D366; font-weight: 700; }
+
+  .section-divider { height: 1px; background: var(--border); margin: 24px 0; }
+  .sub-label { font-size: 12px; font-weight: 600; color: var(--muted); margin-bottom: 6px; margin-top: 14px; }
+  .sub-chip-group { display: flex; flex-wrap: wrap; gap: 8px; }
+  .sub-chip { padding: 6px 14px; border-radius: 50px; border: 1.5px solid var(--border); background: var(--bg); font-size: 12.5px; font-weight: 500; color: var(--text); cursor: pointer; transition: all 0.2s; user-select: none; }
+  .sub-chip.active { background: var(--teal); border-color: var(--teal); color: #fff; }
+  .drink-options { margin-top: 10px; }
+  .meals-select { border: 1.5px solid var(--border); border-radius: var(--radius-sm); padding: 10px 14px; font-family: 'DM Sans', sans-serif; font-size: 14px; color: var(--text); background: var(--bg); outline: none; width: 100%; appearance: none; background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 24 24' fill='none' stroke='%236b7280' stroke-width='2'%3E%3Cpolyline points='6 9 12 15 18 9'/%3E%3C/svg%3E"); background-repeat: no-repeat; background-position: right 12px center; }
+  .meals-select:focus { border-color: var(--teal); }
+
+  /* Hidden sections */
+  .hidden-section { display: none; opacity: 0; transform: translateY(16px); transition: opacity 0.4s ease, transform 0.4s ease; }
+  .hidden-section.revealed { display: block; opacity: 1; transform: none; }
+
+  @keyframes fadeUp { from { opacity: 0; transform: translateY(18px); } to { opacity: 1; transform: translateY(0); } }
+  .card { animation: fadeUp 0.4s ease both; }
+
+  /* Modal */
+  .modal-overlay { position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.4); display: none; align-items: center; justify-content: center; z-index: 999; }
+  .modal-box { background: #fff; width: 90%; max-width: 350px; border-radius: 16px; padding: 20px; animation: fadeUp 0.3s ease; }
+  .modal-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px; }
+  .close-btn { cursor: pointer; font-size: 18px; }
+
+  .hcb-tabs { display: flex; gap: 6px; margin-bottom: 16px; }
+  .hcb-tab { padding: 6px 0; border-radius: 20px; border: 1.5px solid var(--border); background: var(--bg); font-size: 12px; font-weight: 600; color: var(--muted); cursor: pointer; transition: all 0.2s; flex: 1; text-align: center; }
+  .hcb-tab.active { background: var(--teal); border-color: var(--teal); color: #fff; }
+  .hcb-field-row { display: flex; align-items: flex-end; gap: 8px; margin-bottom: 14px; }
+  .hcb-input-wrap { display: flex; flex-direction: column; gap: 4px; flex: 1; }
+  .hcb-input-label { font-size: 11px; font-weight: 700; color: var(--muted); text-transform: uppercase; letter-spacing: 0.5px; }
+  .hcb-input { width: 100% !important; border: 1.5px solid var(--border) !important; border-radius: 8px !important; padding: 10px 8px !important; font-size: 15px !important; background: var(--bg) !important; text-align: center; box-shadow: none !important; font-family: 'DM Sans', sans-serif; color: var(--text); outline: none; transition: border-color 0.2s, box-shadow 0.2s; }
+  .hcb-input:focus { border-color: var(--teal) !important; box-shadow: 0 0 0 3px rgba(26,158,143,0.15) !important; background: var(--white) !important; }
+  .hcb-sep { font-size: 18px; color: var(--border); padding-bottom: 8px; flex-shrink: 0; }
+  .hcb-result-box { background: var(--teal-light); border: 1.5px solid #c8ede9; border-radius: var(--radius-sm); padding: 16px; text-align: center; margin-bottom: 14px; }
+  .hcb-result-label { font-size: 10px; font-weight: 700; text-transform: uppercase; letter-spacing: 1px; color: var(--teal-dark); margin-bottom: 8px; }
+  .hcb-result-val { font-family: 'Fraunces', serif; font-size: 2.4rem; font-weight: 600; color: var(--teal); line-height: 1; }
+  .hcb-result-unit { font-size: 12px; color: var(--teal-dark); font-weight: 600; margin-top: 3px; }
+  .hcb-use-btn { width: 100%; background: var(--teal); color: #fff; border: none; border-radius: var(--radius-sm); padding: 11px 16px; font-size: 13.5px; font-weight: 700; cursor: pointer; transition: background 0.2s, transform 0.15s; font-family: 'DM Sans', sans-serif; }
+  .hcb-use-btn:hover { background: var(--teal-dark); transform: translateY(-1px); }
+  .hcb-input::placeholder { color: #c6cbd2; opacity: 2; }
+
+  /* Converter hint badge under waist/hip/neck inputs */
+  .converter-hint { display: inline-flex; align-items: center; gap: 4px; font-size: 11px; color: var(--teal); font-weight: 600; margin-top: 3px; cursor: pointer; opacity: 0.8; }
+  .converter-hint:hover { opacity: 1; }
+
+  #female-extra-row .form-group input,
+  #female-extra-row .form-group select { width: 100%; }
+
+  /* Login status bar in nav */
+  .nav-login-bar { display:none; align-items:center; gap:8px; background:var(--teal-light); border:1.5px solid #c8ede9; border-radius:20px; padding:5px 14px 5px 10px; font-size:12.5px; font-weight:600; color:var(--teal-dark); cursor:default; }
+  .nav-login-bar.show { display:flex; }
+  .nav-login-dot { width:8px; height:8px; border-radius:50%; background:var(--teal); flex-shrink:0; }
+  .nav-signout-btn { background:none; border:none; color:var(--teal); font-size:12px; font-weight:700; cursor:pointer; margin-left:4px; padding:0; text-decoration:underline; }
+
+  /* Password input with eye toggle */
+  .pw-wrap { position:relative; }
+  .pw-wrap input { padding-right:40px !important; }
+  .pw-eye { position:absolute; right:12px; top:50%; transform:translateY(-50%); background:none; border:none; cursor:pointer; color:var(--muted); font-size:16px; padding:0; line-height:1; }
+  .pw-eye:hover { color:var(--teal); }
+
+  /* Forgot password link */
+  .forgot-link { font-size:12px; color:var(--teal); text-decoration:none; display:inline-block; margin-top:4px; font-weight:600; background:none; border:none; cursor:pointer; padding:0; }
+  .forgot-link:hover { text-decoration:underline; }
+
+  /* Forgot password modal */
+  #forgotModal .modal-box { max-width:360px; }
+  .fp-step { }
+  .fp-msg { font-size:13px; color:var(--muted); margin-bottom:14px; line-height:1.6; }
+  .fp-err { display:none; font-size:12px; color:#dc2626; background:#fef2f2; padding:8px 12px; border-radius:8px; margin-bottom:10px; }
+  .fp-suc { display:none; font-size:13px; color:#065f46; background:#ecfdf5; padding:10px 14px; border-radius:8px; margin-bottom:10px; font-weight:600; }
+
+  @media (max-width: 820px) {
+    .page-outer { max-width: 1350px; margin: 0 auto; padding: 0 12px 80px; display: block; }
+    nav { padding: 0 16px; }
+    .card { margin: 0 auto 20px; max-width: 100%; width: 100%; }
+    .form-grid { grid-template-columns: 1fr; }
+    .contact-row { grid-template-columns: 1fr; }
+    .results-grid { grid-template-columns: 1fr; }
+    .submit-row { flex-direction: column; }
+    .landing-inner { grid-template-columns: 1fr; gap: 24px; }
+    .landing-cards { grid-template-columns: repeat(3,1fr); gap: 8px; }
+    .ln-card { padding: 12px 8px; }
+    .nav-links {
+    display: flex;
+    overflow-x: auto;           /* ✅ enables side scroll */
+    -webkit-overflow-scrolling: touch; /* smooth scroll on iOS */
+    scrollbar-width: none;      /* hide scrollbar (Firefox) */
+    gap: 6px;
+  }
+
+  .nav-links::-webkit-scrollbar {
+    display: none;              /* hide scrollbar (Chrome) */
+  }
+
+  .nav-links a {
+    flex: 0 0 auto;             /* ❗ prevents shrinking */
+    white-space: nowrap;        /* ❗ keeps text in one line */
+  }
+  }
+</style>
+</head>
+<body>
+
+<nav id="topnav">
+  <a class="nav-brand" href="index.html">Nutri<span>Plan</span></a>
+  <div style="display:flex;align-items:center;gap:10px;">
+    <div class="nav-login-bar" id="nav-login-bar">
+      <div class="nav-login-dot"></div>
+      <span id="nav-login-phone"></span>
+      <button class="nav-signout-btn" onclick="navSignOut()">Sign out</button>
+    </div>
+    <div class="nav-links">
+      <a href="#nutrition-overview" class="active">Nutrition</a>
+      <a href="#form-section">Form</a>
+      <a href="education.html">Education</a>
+      <a href="comments.html">Comments</a>
+      <a href="profile.html">Profiles</a>
+    </div>
+  </div>
+</nav>
+
+<section class="landing-overview" id="nutrition-overview">
+  <div class="landing-inner">
+    <div class="landing-text">
+      <div class="landing-badge">Nutrition Education</div>
+      <h1 class="landing-title">What is <em>Nutrition</em>?</h1>
+      <p class="landing-desc">Nutrition is the process of eating the right foods that your body needs to stay healthy, grow, and have energy. It includes nutrients like carbohydrates, proteins, fats, vitamins, minerals, and water, which help your body function properly. A balanced diet with fruits, vegetables, grains, and proteins keeps your body strong, improves immunity, and prevents diseases.</p>
+      <!-- <div class="landing-nutrients">
+        <a href="education.html#carbohydrates" class="ln-chip">Carbohydrates</a>
+        <a href="education.html#proteins" class="ln-chip">Proteins</a>
+        <a href="education.html#fats" class="ln-chip">Fats</a>
+        <a href="education.html#vitamins" class="ln-chip">Vitamins</a>
+        <a href="education.html#vitamins" class="ln-chip">Minerals</a>
+      </div> -->
+      <a href="education.html" class="landing-readmore">Read full Nutrition Guide →</a>
+    </div>
+    <div class="landing-cards">
+
+  <a href="education.html#carbohydrates" class="ln-card">
+    <div class="ln-card-icon">🌾</div>
+    <div class="ln-card-name">Carbohydrates</div>
+    <div class="ln-card-sub">Primary energy source</div>
+  </a>
+
+  <a href="education.html#proteins" class="ln-card">
+    <div class="ln-card-icon">🥩</div>
+    <div class="ln-card-name">Proteins</div>
+    <div class="ln-card-sub">Build & repair tissues</div>
+  </a>
+
+  <a href="education.html#fats" class="ln-card">
+    <div class="ln-card-icon">🥑</div>
+    <div class="ln-card-name">Fats</div>
+    <div class="ln-card-sub">Stored energy & hormones</div>
+  </a>
+
+  <a href="education.html#vitamins and minerals" class="ln-card">
+    <div class="ln-card-icon">🍊</div>
+    <div class="ln-card-name">Vitamins</div>
+    <div class="ln-card-sub">Regulate body processes</div>
+  </a>
+
+  <a href="education.html#vitamins and minerals" class="ln-card">
+    <div class="ln-card-icon">⚡</div>
+    <div class="ln-card-name">Minerals</div>
+    <div class="ln-card-sub">Bone & nerve support</div>
+  </a>
+
+  <a href="education.html#water" class="ln-card">
+    <div class="ln-card-icon">💧</div>
+    <div class="ln-card-name">Water</div>
+    <div class="ln-card-sub">Hydration & digestion</div>
+  </a>
+
+</div>
+  </div>
+  <div class="landing-cta-row">
+    <a href="#form-section" class="btn-get-started" onclick="document.getElementById('form-section').scrollIntoView({behavior:'smooth'});return false;">Get Started — Build My Diet Plan</a>
+  </div>
+</section>
+
+<section class="hero">
+  <h1>Build Your <em>Personalized</em><br/>Diet Plan</h1>
+  <p>Enter your body metrics and lifestyle details to receive a tailored nutrition plan crafted for your goals.</p>
+</section>
+
+<div class="progress-area" id="form-section">
+  <div class="progress-label" id="progress-label">Step 1 of 4 — Your Body Metrics</div>
+  <div class="progress-wrap" id="progress-wrap">
+    <div class="progress-step" id="ps1"></div>
+    <div class="progress-step" id="ps2"></div>
+    <div class="progress-step" id="ps3"></div>
+    <div class="progress-step" id="ps4"></div>
+  </div>
+</div>
+
+<div class="page-outer">
+  <div class="form-column">
+
+    <!-- STEP 1 -->
+    <div class="card">
+      <div class="step-label">Step 1</div>
+      <div class="section-title">Tell Us About Yourself</div>
+      <div class="form-grid">
+        <div class="form-group" id="fg-name">
+          <label>Name</label>
+          <input type="text" id="inp-name" placeholder="John Doe"/>
+          <span class="error-msg">Please enter your name</span>
+        </div>
+        <div class="form-group" id="fg-age">
+          <label>Age</label>
+          <input type="number" id="inp-age" placeholder="30" min="10" max="100"/>
+          <span class="error-msg">Please enter a valid age</span>
+        </div>
+        <div class="form-group" id="fg-gender">
+          <label>Gender</label>
+          <select id="inp-gender">
+            <option value="">Select Gender</option>
+            <option>Male</option><option>Female</option><option>Other</option>
+          </select>
+          <span class="error-msg">Please select gender</span>
+        </div>
+        <div class="form-group" id="fg-height">
+          <label>Height (cm)</label>
+          <input type="number" id="inp-height" placeholder="170" min="100" max="250" onclick="openHeightModal()"/>
+          <span class="error-msg">Please enter height (100–250 cm)</span>
+        </div>
+        <div class="form-group" id="fg-weight">
+          <label>Weight (kg)</label>
+          <input type="number" id="inp-weight" placeholder="70" min="20" max="300"/>
+          <span class="error-msg">Please enter weight</span>
+        </div>
+        <div class="form-group" id="fg-activity">
+          <label>Activity Level</label>
+          <select id="inp-activity">
+            <option value="">Select Activity Level</option>
+            <option value="1.2">Sedentary (no exercise)</option>
+            <option value="1.375">Lightly active (1–3 days/wk)</option>
+            <option value="1.55">Moderately active (3–5 days/wk)</option>
+            <option value="1.725">Very active (6–7 days/wk)</option>
+            <option value="1.9">Super active (athlete/physical job)</option>
+          </select>
+          <span class="error-msg">Please select activity level</span>
+        </div>
+
+        <div class="form-group" id="fg-waist">
+          <label>Waist (cm)</label>
+          <input type="number" id="inp-waist" placeholder="80" onclick="openMeasureModal('waist')"/>
+          <span class="converter-hint" onclick="openMeasureModal('waist')"></span>
+        </div>
+        <div class="form-group" id="fg-neck">
+          <label>Neck (cm)</label>
+          <input type="number" id="inp-neck" placeholder="38"/>
+          <span class="converter-hint" onclick="openMeasureModal('neck')"></span>
+        </div>
+
+        <div id="female-extra-row" class="form-group full" style="display:none;">
+          <div style="display:grid; grid-template-columns:1fr 1fr; gap:18px; width:100%;">
+            <div class="form-group">
+              <label>Hip (cm)</label>
+              <input type="number" id="inp-hip" placeholder="95" onclick="openMeasureModal('hip')"/>
+              <span class="converter-hint" onclick="openMeasureModal('hip')"></span>
+            </div>
+            <div class="form-group">
+              <label>Pregnant/Lactating</label>
+              <select id="inp-preg">
+                <option value="">Select</option>
+                <option>No</option>
+                <option>Pregnant</option>
+                <option>Lactating</option>
+              </select>
+            </div>
+          </div>
+        </div>
+
+        <div class="contact-row">
+          <div class="form-group">
+            <label>Phone Number <span style="font-weight:400;color:var(--muted);">(optional)</span></label>
+            <div class="phone-input-wrap">
+              <div class="phone-prefix"><span>🇮🇳</span><span>+91</span></div>
+              <input type="tel" id="inp-phone" placeholder="98765 43210" maxlength="10" autocomplete="off"/>
+            </div>
+          </div>
+          <div class="form-group">
+            <label>Email Address <span style="font-weight:400;color:var(--muted);">(optional)</span></label>
+            <input type="email" id="inp-email" placeholder="you@example.com" autocomplete="off"/>
+          </div>
+        </div>
+
+        <div class="contact-hint">
+          <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" style="color:#1a9e8f;">
+            <rect x="3" y="11" width="18" height="11" rx="2" ry="2"></rect>
+            <path d="M7 11V7a5 5 0 0 1 10 0v4"></path>
+          </svg>
+          Your phone number and email are private — we will never share or disclose them to any third party.
+        </div>
+      </div>
+      <button class="btn-primary" onclick="generateResult()">Generate Result →</button>
+    </div>
+
+    <!-- RESULTS -->
+    <div class="card hidden-section wide-card" id="results-section">
+      <div class="step-label">Your Result</div>
+      <div class="section-title">Your Body Metrics</div>
+      <div class="results-grid">
+        <div class="metric-card">
+          <div class="metric-label">Body Mass Index</div>
+          <div class="metric-value" id="r-bmi">—</div>
+          <div class="metric-sub" id="r-bmi-cat">—</div>
+          <div class="bmi-bar-wrap">
+            <div class="bmi-bar-track">
+              <div class="bmi-marker-pin" id="bmi-marker" style="left:50%"></div>
+            </div>
+            <div class="bmi-zones">
+              <span class="bmi-zone" style="color:#5bc8f5;">Under</span>
+              <span class="bmi-zone" style="color:#60d394;">Normal</span>
+              <span class="bmi-zone" style="color:#f4a742;">Over</span>
+              <span class="bmi-zone" style="color:#e74c3c;">Obese</span>
+            </div>
+            <div class="bmi-cat-label" id="bmi-cat-label"></div>
+          </div>
+        </div>
+        <div class="metric-card">
+          <div class="metric-label">Body Fat %</div>
+          <div class="metric-value" id="r-fat">—</div>
+          <div class="metric-sub" id="r-fat-cat">—</div>
+        </div>
+        <div class="metric-card">
+          <div class="metric-label">Daily Calories</div>
+          <div class="metric-value" id="r-cal">—</div>
+          <div class="metric-sub">kcal / day</div>
+        </div>
+      </div>
+      <div style="margin-top:16px;padding-top:16px;border-top:1px solid var(--border);">
+        <p style="font-size:13px;color:var(--muted);">Want to understand more about these metrics?</p>
+        <a href="education.html" class="read-more-link">Read more about Nutrition & Nutrients →</a>
+      </div>
+    </div>
+
+    <!-- STEP 2 -->
+    <div class="card hidden-section wide-card" id="health-section">
+      <div class="step-label">Step 2</div>
+      <div class="section-title">Your Health</div>
+      <div class="form-group">
+        <label>Health Conditions</label>
+        <div class="health-conditions-wrap">
+          <div class="health-dd-trigger" onclick="toggleHealthDD()">
+            <span id="health-dd-placeholder">Select conditions (click to expand)</span>
+            <span id="health-dd-arrow">▾</span>
+          </div>
+          <div class="health-dd-list" id="health-dd-list">
+            <label class="health-option"><input type="checkbox" value="Diabetes" onchange="handleCondition(this)"/><span>Diabetes</span></label>
+            <label class="health-option"><input type="checkbox" value="Hypertension" onchange="handleCondition(this)"/><span>Hypertension</span></label>
+            <label class="health-option"><input type="checkbox" value="PCOS/PCOD" onchange="handleCondition(this)"/><span>PCOS/PCOD</span></label>
+            <label class="health-option"><input type="checkbox" value="Thyroid" onchange="handleCondition(this)"/><span>Thyroid Disorder</span></label>
+            <label class="health-option"><input type="checkbox" value="High Cholesterol" onchange="handleCondition(this)"/><span>High Cholesterol</span></label>
+            <label class="health-option"><input type="checkbox" value="Anemia" onchange="handleCondition(this)"/><span>Anemia</span></label>
+            <label class="health-option"><input type="checkbox" value="IBS" onchange="handleCondition(this)"/><span>IBS / Gut Issues</span></label>
+            <label class="health-option"><input type="checkbox" value="None" onchange="handleCondition(this)"/><span>None</span></label>
+            <label class="health-option" id="other-condition-option">
+              <input type="checkbox" value="Other" onchange="handleCondition(this); toggleOtherInput(this)"/>
+              <span>Other (specify below)</span>
+            </label>
+            <input type="text" class="health-option-other-input" id="other-condition-input" placeholder="e.g. Kidney stones, Migraine..." oninput="updateOtherCondition(this)"/>
+          </div>
+        </div>
+        <div class="selected-tags" id="conditions-tags"></div>
+      </div>
+      <div class="form-group" style="margin-top:18px;">
+        <label>Allergies</label>
+        <input type="text" id="inp-allergies" placeholder="e.g. Peanuts, Dairy, Gluten..."/>
+      </div>
+    </div>
+
+    <!-- STEP 3 -->
+    <div class="card hidden-section wide-card" id="prefs-section">
+      <div class="step-label">Step 3</div>
+      <div class="section-title">Your Diet Preferences</div>
+      <div class="form-group" style="margin-top:18px;">
+        <label>Diet Preferences</label>
+        <select class="diet-select" id="inp-diet">
+          <option value="">Select type of Diet</option>
+          <option>Vegetarian</option><option>Non Vegetarian</option><option>Eggetarian</option>
+        </select>
+      </div>
+      <div class="form-group" style="margin-top:18px;">
+        <label>Meals Per Day</label>
+        <select class="meals-select" id="inp-meals">
+          <option value="">Select number</option>
+          <option>2</option><option>3</option><option>4</option><option>5</option><option>6</option>
+        </select>
+      </div>
+      <div class="form-group" style="margin-top:18px;">
+        <label>Type of Meal</label>
+        <div class="chip-group" id="meal-types">
+          <div class="chip" onclick="toggleChip(this)">Breakfast</div>
+          <div class="chip" onclick="toggleChip(this)">Mid Morning</div>
+          <div class="chip" onclick="toggleChip(this)">Lunch</div>
+          <div class="chip" onclick="toggleChip(this)">Evening Snacks</div>
+          <div class="chip" onclick="toggleChip(this)">Dinner</div>
+        </div>
+      </div>
+      <div class="form-group" style="margin-top:18px;">
+        <label>Eating Time Window</label>
+        <div class="time-chip-group" id="time-window-chips">
+          <div class="time-chip" onclick="selectTimeChip(this)" data-value="8:00 AM to 7:00 PM">8 AM – 7 PM <span class="tc-hrs">(11 hrs)</span></div>
+          <div class="time-chip" onclick="selectTimeChip(this)" data-value="8:00 AM to 8:00 PM">8 AM – 8 PM <span class="tc-hrs">(12 hrs)</span></div>
+          <div class="time-chip" onclick="selectTimeChip(this)" data-value="9:00 AM to 7:00 PM">9 AM – 7 PM <span class="tc-hrs">(10 hrs)</span></div>
+          <div class="time-chip" onclick="selectTimeChip(this)" data-value="9:00 AM to 8:00 PM">9 AM – 8 PM <span class="tc-hrs">(11 hrs)</span></div>
+        </div>
+        <div class="time-chip-hint">
+          <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg>
+          Tap your preferred eating window for the day
+        </div>
+        <input type="hidden" id="eat-window-val" value=""/>
+      </div>
+      <div class="section-divider"></div>
+      <div class="step-label" style="margin-bottom:8px;">Step 3 · Preferred Food</div>
+      <div class="section-title" style="margin-bottom:18px;">Food Preferences</div>
+      <div class="accordion-item" id="drinks-section">
+        <div class="accordion-header" onclick="toggleAccordion(this)"><span>Morning Drinks</span><span class="chevron">▾</span></div>
+        <div class="accordion-body">
+          <p style="font-size:13px;color:var(--muted);margin-bottom:8px;">Do you drink morning drinks?</p>
+          <div class="yn-toggle">
+            <button class="yn-btn yes active" onclick="ynToggle(this,'yes')">Yes</button>
+            <button class="yn-btn no" onclick="ynToggle(this,'no')">No</button>
+          </div>
+          <div class="drink-options" id="drink-opts">
+            <div class="sub-label">Choose your drinks</div>
+            <div class="sub-chip-group">
+              <div class="sub-chip" onclick="toggleChip(this)">Warm Water</div>
+              <div class="sub-chip" onclick="toggleChip(this)">Lemon & Honey</div>
+              <div class="sub-chip" onclick="toggleChip(this)">Green Tea</div>
+              <div class="sub-chip" onclick="toggleChip(this)">Black Coffee</div>
+              <div class="sub-chip" onclick="toggleChip(this)">Herbal Tea</div>
+              <div class="sub-chip" onclick="toggleChip(this)">Milk</div>
+              <div class="sub-chip" onclick="toggleChip(this)">Detox Water</div>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div class="accordion-item" id="nuts-section">
+        <div class="accordion-header" onclick="toggleAccordion(this)"><span>Nuts & Seeds</span><span class="chevron">▾</span></div>
+        <div class="accordion-body">
+          <div class="sub-label">Nuts</div>
+          <div class="sub-chip-group">
+            <div class="sub-chip" onclick="toggleChip(this)">Almonds</div>
+            <div class="sub-chip" onclick="toggleChip(this)">Walnuts</div>
+            <div class="sub-chip" onclick="toggleChip(this)">Cashews</div>
+            <div class="sub-chip" onclick="toggleChip(this)">Pistachios</div>
+            <div class="sub-chip" onclick="toggleChip(this)">Peanuts</div>
+          </div>
+          <div class="sub-label">Seeds</div>
+          <div class="sub-chip-group">
+            <div class="sub-chip" onclick="toggleChip(this)">Sunflower Seeds</div>
+            <div class="sub-chip" onclick="toggleChip(this)">Chia Seeds</div>
+            <div class="sub-chip" onclick="toggleChip(this)">Flaxseeds</div>
+            <div class="sub-chip" onclick="toggleChip(this)">Pumpkin Seeds</div>
+          </div>
+        </div>
+      </div>
+      <div class="accordion-item" id="fruits-section">
+        <div class="accordion-header" onclick="toggleAccordion(this)"><span>Fruits</span><span class="chevron">▾</span></div>
+        <div class="accordion-body">
+          <div class="sub-chip-group">
+            <div class="sub-chip" onclick="toggleChip(this)">Apple</div>
+            <div class="sub-chip" onclick="toggleChip(this)">Banana</div>
+            <div class="sub-chip" onclick="toggleChip(this)">Orange</div>
+            <div class="sub-chip" onclick="toggleChip(this)">Papaya</div>
+            <div class="sub-chip" onclick="toggleChip(this)">Pomegranate</div>
+            <div class="sub-chip" onclick="toggleChip(this)">Guava</div>
+            <div class="sub-chip" onclick="toggleChip(this)">Mango</div>
+            <div class="sub-chip" onclick="toggleChip(this)">Berries</div>
+            <div class="sub-chip" onclick="toggleChip(this)">Grapes</div>
+          </div>
+        </div>
+      </div>
+      <div class="accordion-item" id="veggies-section">
+        <div class="accordion-header" onclick="toggleAccordion(this)"><span>Vegetables</span><span class="chevron">▾</span></div>
+        <div class="accordion-body">
+          <div class="sub-chip-group">
+            <div class="sub-chip" onclick="toggleChip(this)">Spinach</div>
+            <div class="sub-chip" onclick="toggleChip(this)">Broccoli</div>
+            <div class="sub-chip" onclick="toggleChip(this)">Carrot</div>
+            <div class="sub-chip" onclick="toggleChip(this)">Cucumber</div>
+            <div class="sub-chip" onclick="toggleChip(this)">Tomato</div>
+            <div class="sub-chip" onclick="toggleChip(this)">Capsicum</div>
+            <div class="sub-chip" onclick="toggleChip(this)">Beetroot</div>
+            <div class="sub-chip" onclick="toggleChip(this)">Zucchini</div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- STEP 4 -->
+    <div class="card hidden-section wide-card" id="symptoms-section">
+      <div class="step-label">Step 4</div>
+      <div class="section-title">Current Symptoms</div>
+      <div class="chip-group" id="symptoms-group">
+        <div class="chip" onclick="toggleChip(this)">Fatigue</div>
+        <div class="chip" onclick="toggleChip(this)">Hair Fall</div>
+        <div class="chip" onclick="toggleChip(this)">Weak Immunity</div>
+        <div class="chip" onclick="toggleChip(this)">Joint Pain</div>
+        <div class="chip" onclick="toggleChip(this)">Poor Sleep</div>
+        <div class="chip" onclick="toggleChip(this)">Lack of Focus</div>
+        <div class="chip" onclick="toggleChip(this)">Bloating</div>
+        <div class="chip" onclick="toggleChip(this)">Low Energy</div>
+        <div class="chip" onclick="toggleChip(this)">Frequent Illness</div>
+        <div class="chip" onclick="toggleChip(this)">Mood Swings</div>
+        <div class="chip" onclick="toggleChip(this)">Breathlessness</div>
+        <div class="chip" onclick="toggleChip(this)">Skin Issues</div>
+      </div>
+      <div class="section-divider"></div>
+      <div class="section-title" style="margin-bottom:12px;">Any Queries or Comments <span style="font-family:'DM Sans';font-size:13px;color:var(--muted);font-weight:400;">(optional)</span></div>
+      <div class="form-group">
+        <textarea id="inp-comments" placeholder="Write your questions, goals, or any special requirements here..."></textarea>
+      </div>
+      <div class="consent-box" onclick="document.getElementById('consent-wa').click(); event.stopPropagation();">
+        <input type="checkbox" id="consent-wa" onclick="event.stopPropagation()"/>
+        <label for="consent-wa">
+          I agree to be contacted via <span class="whatsapp-icon">WhatsApp</span> for my personalized diet plan and follow-up guidance. <strong>We will only reach out regarding your nutrition plan and will never send spam or share your details.</strong>
+        </label>
+      </div>
+      <div class="submit-row">
+        <button id="submitBtn" class="btn-primary" onclick="submitForm()" style="flex:2;">Submit My Plan Request</button>
+        <button class="btn-secondary" onclick="clearForm()" style="flex:1;">Clear All</button>
+      </div>
+    </div>
+
+    <!-- SUCCESS -->
+    <div class="card hidden-section wide-card" id="success-section" style="text-align:center;padding:48px 32px;">
+      <div style="font-size:3rem;margin-bottom:16px;">🎉</div>
+      <div class="section-title" style="margin-bottom:8px;">Plan Request Submitted!</div>
+      <p style="color:var(--muted);margin-bottom:24px;">Your personalized diet plan is being prepared. We'll reach out to you shortly based on your inputs.</p>
+      <div style="display:flex;gap:12px;justify-content:center;flex-wrap:wrap;">
+        <a href="education.html" class="btn-primary" style="display:inline-block;text-decoration:none;width:auto;padding:12px 28px;">Explore Nutrition Education →</a>
+        <a href="profile.html" class="btn-primary" style="display:inline-block;text-decoration:none;width:auto;padding:12px 28px;background:#374151;">View My Profile →</a>
+      </div>
+    </div>
+
+
+  </div>
+</div>
+
+<!-- ─── Account Creation Modal (shown after form submit) ─── -->
+<div id="accountModal" class="modal-overlay" style="z-index:1100;">
+  <div class="modal-box" style="max-width:420px;width:94%;">
+    <div class="modal-header">
+      <h3 id="acct-modal-title" style="font-family:'Fraunces',serif;font-size:1.1rem;">Save Your Profile</h3>
+      <span class="close-btn" onclick="skipAccount()">✕</span>
+    </div>
+
+    <!-- Step A: Relation choice -->
+    <div id="acct-step-relation">
+      <p style="font-size:13.5px;color:var(--muted);margin-bottom:16px;">Is this diet plan for yourself or someone else (family member, etc.)?</p>
+      <div style="display:flex;gap:10px;margin-bottom:16px;">
+        <button class="btn-primary" style="margin:0;flex:1;padding:11px;" onclick="setRelation('self')">For Myself</button>
+        <button class="btn-secondary" style="margin:0;flex:1;" onclick="setRelation('other')">For Someone Else</button>
+      </div>
+      <div id="relation-fields" style="display:none;margin-bottom:14px;">
+        <div class="form-group" style="margin-bottom:10px;">
+          <label>Their Name</label>
+          <input type="text" id="rel-name" placeholder="e.g. Mom, Brother..." style="border:1.5px solid var(--border);border-radius:var(--radius-sm);padding:10px 14px;font-size:14px;width:100%;background:var(--bg);outline:none;"/>
+        </div>
+        <div class="form-group">
+          <label>Relation</label>
+          <input type="text" id="rel-relation" placeholder="e.g. Mother, Son, Friend..." style="border:1.5px solid var(--border);border-radius:var(--radius-sm);padding:10px 14px;font-size:14px;width:100%;background:var(--bg);outline:none;"/>
+        </div>
+      </div>
+      <button id="relation-next-btn" class="btn-primary" style="margin:0;width:100%;display:none;" onclick="goToAccountStep()">Continue →</button>
+      <button class="btn-secondary" style="margin-top:10px;width:100%;" onclick="skipAccount()">Skip — Don't Save</button>
+    </div>
+
+    <!-- Step B: Create Account or Login -->
+    <div id="acct-step-auth" style="display:none;">
+      <p style="font-size:13px;color:var(--muted);margin-bottom:14px;">Create an account to access your profiles from any device.</p>
+      <div class="hcb-tabs" style="margin-bottom:14px;">
+        <div class="hcb-tab active" id="tab-create" onclick="switchAuthTab('create')">Create Account</div>
+        <div class="hcb-tab" id="tab-login" onclick="switchAuthTab('login')">Sign In</div>
+        <div class="hcb-tab" id="tab-skip-save" onclick="switchAuthTab('skip')">Save Locally</div>
+      </div>
+
+      <!-- Create Account -->
+      <div id="auth-create">
+        <div class="form-group" style="margin-bottom:10px;">
+          <label style="font-size:11.5px;font-weight:700;text-transform:uppercase;letter-spacing:0.5px;color:var(--muted);">Phone Number (Username)</label>
+          <div class="phone-input-wrap" style="border:1.5px solid var(--border);border-radius:var(--radius-sm);overflow:hidden;">
+            <span class="phone-prefix">🇮🇳 +91</span>
+            <input type="tel" id="acct-phone" placeholder="9876543210" maxlength="10" style="border:none!important;padding:10px 14px;font-size:14px;background:var(--bg);flex:1;outline:none;"/>
+          </div>
+        </div>
+        <div class="form-group" style="margin-bottom:10px;">
+          <label style="font-size:11.5px;font-weight:700;text-transform:uppercase;letter-spacing:0.5px;color:var(--muted);">Create Password</label>
+          <div class="pw-wrap">
+            <input type="password" id="acct-pass" placeholder="Min 6 characters" style="border:1.5px solid var(--border);border-radius:var(--radius-sm);padding:10px 14px;font-size:14px;width:100%;background:var(--bg);outline:none;"/>
+            <button type="button" class="pw-eye" onclick="togglePw('acct-pass',this)" tabindex="-1">👁</button>
+          </div>
+        </div>
+        <div class="form-group" style="margin-bottom:14px;">
+          <label style="font-size:11.5px;font-weight:700;text-transform:uppercase;letter-spacing:0.5px;color:var(--muted);">Confirm Password</label>
+          <div class="pw-wrap">
+            <input type="password" id="acct-pass2" placeholder="Re-enter password" style="border:1.5px solid var(--border);border-radius:var(--radius-sm);padding:10px 14px;font-size:14px;width:100%;background:var(--bg);outline:none;"/>
+            <button type="button" class="pw-eye" onclick="togglePw('acct-pass2',this)" tabindex="-1">👁</button>
+          </div>
+        </div>
+        <div id="acct-err" style="display:none;font-size:12px;color:#dc2626;margin-bottom:10px;background:#fef2f2;padding:8px 12px;border-radius:8px;"></div>
+        <button class="btn-primary" style="margin:0;width:100%;" onclick="createAccount()">Create Account & Save Profile</button>
+      </div>
+
+      <!-- Sign In -->
+      <div id="auth-login" style="display:none;">
+        <p style="font-size:12.5px;color:var(--muted);margin-bottom:12px;">Sign in to link this profile to your existing account.</p>
+        <div class="form-group" style="margin-bottom:10px;">
+          <label style="font-size:11.5px;font-weight:700;text-transform:uppercase;letter-spacing:0.5px;color:var(--muted);">Phone Number</label>
+          <div class="phone-input-wrap" style="border:1.5px solid var(--border);border-radius:var(--radius-sm);overflow:hidden;">
+            <span class="phone-prefix">🇮🇳 +91</span>
+            <input type="tel" id="login-phone" placeholder="9876543210" maxlength="10" style="border:none!important;padding:10px 14px;font-size:14px;background:var(--bg);flex:1;outline:none;"/>
+          </div>
+        </div>
+        <div class="form-group" style="margin-bottom:14px;">
+          <label style="font-size:11.5px;font-weight:700;text-transform:uppercase;letter-spacing:0.5px;color:var(--muted);">Password</label>
+          <div class="pw-wrap">
+            <input type="password" id="login-pass" placeholder="Your password" style="border:1.5px solid var(--border);border-radius:var(--radius-sm);padding:10px 14px;font-size:14px;width:100%;background:var(--bg);outline:none;"/>
+            <button type="button" class="pw-eye" onclick="togglePw('login-pass',this)" tabindex="-1">👁</button>
+          </div>
+          <button type="button" class="forgot-link" onclick="openForgotModal()">Change password?</button>
+        </div>
+        <div id="login-err" style="display:none;font-size:12px;color:#dc2626;margin-bottom:10px;background:#fef2f2;padding:8px 12px;border-radius:8px;"></div>
+        <button class="btn-primary" style="margin:0;width:100%;" onclick="signInAndSave()">Sign In & Link Profile</button>
+      </div>
+
+      <!-- Save Locally -->
+      <div id="auth-skip" style="display:none;">
+        <p style="font-size:13px;color:var(--muted);margin-bottom:16px;">Profile will be saved on this browser only. You won't be able to access it from other devices.</p>
+        <button class="btn-primary" style="margin:0;width:100%;background:#374151;" onclick="saveLocallyAndClose()">Save Locally</button>
+      </div>
+
+      <button class="btn-secondary" style="margin-top:10px;width:100%;" onclick="skipAccount()">Skip — Don't Save</button>
+    </div>
+
+    <!-- Step C: Success -->
+    <div id="acct-step-done" style="display:none;text-align:center;padding:10px 0;">
+      <div style="font-size:2.5rem;margin-bottom:12px;">✅</div>
+      <div style="font-weight:700;font-size:1rem;margin-bottom:6px;" id="acct-done-title">Account Created!</div>
+      <p style="font-size:13px;color:var(--muted);margin-bottom:18px;" id="acct-done-msg">Your profile is saved. Sign in anytime from the Profiles page.</p>
+      <a href="profile.html" class="btn-primary" style="display:inline-block;text-decoration:none;padding:11px 24px;margin:0;">View My Profiles →</a>
+    </div>
+  </div>
+</div>
+
+<!-- ─── Height Modal ─── -->
+<div id="heightModal" class="modal-overlay">
+  <div class="modal-box">
+    <div class="modal-header">
+      <h3>Height Converter</h3>
+      <span class="close-btn" onclick="closeHeightModal()">✕</span>
+    </div>
+    <div class="hcb-tabs">
+      <div class="hcb-tab active" onclick="switchHcbTab(this,'ft-in')">ft & in</div>
+      <div class="hcb-tab" onclick="switchHcbTab(this,'in')">inches</div>
+    </div>
+    <div id="hcb-panel-ft-in">
+      <div class="hcb-field-row">
+        <div class="hcb-input-wrap">
+          <span class="hcb-input-label">Feet</span>
+          <input class="hcb-input" type="number" id="modal-ft" placeholder="5" oninput="convertModalFtIn()"/>
+        </div>
+        <div class="hcb-sep">·</div>
+        <div class="hcb-input-wrap">
+          <span class="hcb-input-label">Inches</span>
+          <input class="hcb-input" type="number" id="modal-in" placeholder="7" oninput="convertModalFtIn()"/>
+        </div>
+      </div>
+      <div class="hcb-result-box">
+        <div class="hcb-result-label">Result</div>
+        <div class="hcb-result-val" id="modal-result">—</div>
+        <div class="hcb-result-unit">cm</div>
+      </div>
+      <button class="hcb-use-btn" onclick="applyHeight()">Use This Height</button>
+    </div>
+    <div id="hcb-panel-in" style="display:none;">
+      <div class="hcb-field-row">
+        <div class="hcb-input-wrap">
+          <span class="hcb-input-label">Inches</span>
+          <input class="hcb-input" type="number" id="hcb-inch-only" placeholder="67" oninput="convertInchOnly()"/>
+        </div>
+      </div>
+      <div class="hcb-result-box">
+        <div class="hcb-result-label">Result</div>
+        <div class="hcb-result-val" id="hcb-inch-result">—</div>
+        <div class="hcb-result-unit">cm</div>
+      </div>
+      <button class="hcb-use-btn" onclick="useHcbValue('hcb-inch-result')">Use This Height</button>
+    </div>
+  </div>
+</div>
+
+<!-- ─── Measurement Converter Modal (Waist / Hip / Neck) ─── -->
+<div id="measureModal" class="modal-overlay">
+  <div class="modal-box">
+    <div class="modal-header">
+      <h3 id="measure-modal-title">Waist Converter</h3>
+      <span class="close-btn" onclick="closeMeasureModal()">✕</span>
+    </div>
+    <p style="font-size:12.5px;color:var(--muted);margin-bottom:16px;">Enter your measurement in inches and we'll convert it to centimetres for you.</p>
+    <div class="hcb-field-row">
+      <div class="hcb-input-wrap">
+        <span class="hcb-input-label">Inches</span>
+        <input class="hcb-input" type="number" id="measure-inch-input" placeholder="32" step="0.1" oninput="convertMeasureInch()"/>
+      </div>
+      <div class="hcb-sep" style="font-size:22px;color:var(--muted);padding-bottom:8px;">→</div>
+      <div class="hcb-input-wrap">
+        <span class="hcb-input-label">Centimetres</span>
+        <input class="hcb-input" type="number" id="measure-cm-preview" placeholder="—" readonly style="background:var(--teal-light)!important;color:var(--teal-dark)!important;font-weight:600;cursor:default;"/>
+      </div>
+    </div>
+    <div class="hcb-result-box">
+      <div class="hcb-result-label">Converted Value</div>
+      <div class="hcb-result-val" id="measure-modal-result">—</div>
+      <div class="hcb-result-unit">cm</div>
+    </div>
+    <button class="hcb-use-btn" onclick="applyMeasure()">Use This Value</button>
+  </div>
+</div>
+
+<!-- ─── Forgot Password Modal ─── -->
+<div id="forgotModal" class="modal-overlay">
+  <div class="modal-box" style="max-width:370px;">
+    <div class="modal-header">
+      <h3 style="font-family:'Fraunces',serif;font-size:1.1rem;font-weight:600;">Change Password</h3>
+      <span class="close-btn" onclick="closeForgotModal()">✕</span>
+    </div>
+    <p style="font-size:12.5px;color:var(--muted);margin-bottom:16px;line-height:1.6;background:#fef9ec;border:1px solid #fde68a;border-radius:8px;padding:10px 12px;">
+      🔑 Enter your phone number, your <strong>current password</strong>, and choose a new one.
+    </p>
+    <div class="form-group" style="margin-bottom:10px;">
+      <label style="font-size:11.5px;font-weight:700;text-transform:uppercase;letter-spacing:0.5px;color:var(--muted);">Phone Number</label>
+      <div class="phone-input-wrap" style="border:1.5px solid var(--border);border-radius:var(--radius-sm);overflow:hidden;">
+        <span class="phone-prefix">🇮🇳 +91</span>
+        <input type="tel" id="fp-phone" placeholder="9876543210" maxlength="10" style="border:none!important;padding:10px 14px;font-size:14px;background:var(--bg);flex:1;outline:none;"/>
+      </div>
+    </div>
+    <div class="form-group" style="margin-bottom:10px;">
+      <label style="font-size:11.5px;font-weight:700;text-transform:uppercase;letter-spacing:0.5px;color:var(--muted);">Current Password</label>
+      <div class="pw-wrap">
+        <input type="password" id="fp-oldpass" placeholder="Your current password" style="border:1.5px solid var(--border);border-radius:var(--radius-sm);padding:10px 14px;font-size:14px;width:100%;background:var(--bg);outline:none;"/>
+        <button type="button" class="pw-eye" onclick="togglePw('fp-oldpass',this)" tabindex="-1">👁</button>
+      </div>
+    </div>
+    <div class="form-group" style="margin-bottom:10px;">
+      <label style="font-size:11.5px;font-weight:700;text-transform:uppercase;letter-spacing:0.5px;color:var(--muted);">New Password</label>
+      <div class="pw-wrap">
+        <input type="password" id="fp-newpass" placeholder="Min 6 characters" style="border:1.5px solid var(--border);border-radius:var(--radius-sm);padding:10px 14px;font-size:14px;width:100%;background:var(--bg);outline:none;"/>
+        <button type="button" class="pw-eye" onclick="togglePw('fp-newpass',this)" tabindex="-1">👁</button>
+      </div>
+    </div>
+    <div class="form-group" style="margin-bottom:14px;">
+      <label style="font-size:11.5px;font-weight:700;text-transform:uppercase;letter-spacing:0.5px;color:var(--muted);">Confirm New Password</label>
+      <div class="pw-wrap">
+        <input type="password" id="fp-newpass2" placeholder="Re-enter new password" style="border:1.5px solid var(--border);border-radius:var(--radius-sm);padding:10px 14px;font-size:14px;width:100%;background:var(--bg);outline:none;"/>
+        <button type="button" class="pw-eye" onclick="togglePw('fp-newpass2',this)" tabindex="-1">👁</button>
+      </div>
+    </div>
+    <div id="fp-err" class="fp-err"></div>
+    <div id="fp-suc" class="fp-suc"></div>
+    <button class="btn-primary" style="margin:0;width:100%;" onclick="doResetPassword()">Update Password</button>
+  </div>
+</div>
+
+<script type="module">
+// ─── FIREBASE CONFIG ────────────────────────────────────────
+// 🔧 REPLACE these values with your own Firebase project config
+// Go to: https://console.firebase.google.com → Your project → Project settings → Your apps → Web app
+import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
+import { getAuth, createUserWithEmailAndPassword, signInWithEmailAndPassword, signOut as fbSignOut, onAuthStateChanged, updatePassword, reauthenticateWithCredential, EmailAuthProvider } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
+import { getFirestore, doc, setDoc, collection, addDoc, serverTimestamp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+
+const firebaseConfig = {
+  apiKey: "AIzaSyC5U_ZtL6ki_LnOS-L6U0jIkWj3vVny1XQ",
+  authDomain: "nutriplan-65582.firebaseapp.com",
+  projectId: "nutriplan-65582",
+  storageBucket: "nutriplan-65582.firebasestorage.app",
+  messagingSenderId: "851509980462",
+  appId: "1:851509980462:web:b18af741addba334ca1ebf",
+  measurementId: "G-2XZZ9YW5FJ"
+};
+
+
+const app = initializeApp(firebaseConfig);
+const auth = getAuth(app);
+const db = getFirestore(app);
+
+// ─── AUTH STATE → update nav bar ───────────────────────────
+onAuthStateChanged(auth, user => {
+  const bar = document.getElementById('nav-login-bar');
+  const phoneEl = document.getElementById('nav-login-phone');
+  if (user) {
+    const phone = user.email.replace('@nutriplan.app','').replace(/^91/,'+91 ');
+    phoneEl.textContent = 'Logged in: ' + phone;
+    bar.classList.add('show');
+  } else {
+    bar.classList.remove('show');
+    phoneEl.textContent = '';
+  }
+});
+
+// Sign out from nav
+window.navSignOut = async function() {
+  await fbSignOut(auth);
+  localStorage.removeItem('nutriplan_uid');
+  localStorage.removeItem('nutriplan_phone');
+};
+
+// ─── SHOW PASSWORD TOGGLE ──────────────────────────────────
+window.togglePw = function(inputId, btn) {
+  const inp = document.getElementById(inputId);
+  const isText = inp.type === 'text';
+  inp.type = isText ? 'password' : 'text';
+  btn.textContent = isText ? '👁' : '🙈';
+};
+
+// ─── FORGOT PASSWORD MODAL ────────────────────────────────
+window.openForgotModal = function() {
+  ['fp-phone','fp-oldpass','fp-newpass','fp-newpass2'].forEach(id => { const el = document.getElementById(id); if(el) el.value = ''; });
+  document.getElementById('fp-err').style.display = 'none';
+  document.getElementById('fp-suc').style.display = 'none';
+  document.getElementById('forgotModal').style.display = 'flex';
+};
+window.closeForgotModal = function() {
+  document.getElementById('forgotModal').style.display = 'none';
+};
+document.getElementById('forgotModal').addEventListener('click', function(e) {
+  if (e.target === this) closeForgotModal();
+});
+
+window.doResetPassword = async function() {
+  const phone    = document.getElementById('fp-phone').value.trim();
+  const oldPass  = document.getElementById('fp-oldpass').value;
+  const newPass  = document.getElementById('fp-newpass').value;
+  const newPass2 = document.getElementById('fp-newpass2').value;
+  const errEl    = document.getElementById('fp-err');
+  const sucEl    = document.getElementById('fp-suc');
+  errEl.style.display = 'none';
+  sucEl.style.display = 'none';
+
+  if (!/^\d{10}$/.test(phone))  { errEl.textContent = 'Enter a valid 10-digit phone number'; errEl.style.display = 'block'; return; }
+  if (!oldPass)                  { errEl.textContent = 'Enter your current password'; errEl.style.display = 'block'; return; }
+  if (newPass.length < 6)       { errEl.textContent = 'New password must be at least 6 characters'; errEl.style.display = 'block'; return; }
+  if (newPass !== newPass2)     { errEl.textContent = 'New passwords do not match'; errEl.style.display = 'block'; return; }
+  if (oldPass === newPass)      { errEl.textContent = 'New password must be different from the current one'; errEl.style.display = 'block'; return; }
+
+  const email = `91${phone}@nutriplan.app`;
+  try {
+    const cred = await signInWithEmailAndPassword(auth, email, oldPass);
+    await updatePassword(cred.user, newPass);
+    sucEl.textContent = '✅ Password updated! Use your new password next time you sign in.';
+    sucEl.style.display = 'block';
+    setTimeout(() => closeForgotModal(), 2500);
+  } catch(e) {
+    if (e.code === 'auth/invalid-credential' || e.code === 'auth/wrong-password') {
+      errEl.textContent = 'Current password is incorrect. Please try again.';
+    } else if (e.code === 'auth/user-not-found') {
+      errEl.textContent = 'No account found for this phone number.';
+    } else {
+      errEl.textContent = e.message;
+    }
+    errEl.style.display = 'block';
+  }
+};
+
+// ─── SHEET URL ─────────────────────────────────────────────
+const SHEET_URL = "https://script.google.com/macros/s/AKfycbwwrNauZmqZe6jXml0xr4wYkJY6R17pZDYpXDHNYmIkYIYVR0Vk7HJ5LrQ7yU9kb5i6Xg/exec";
+
+// ─── PROFILE localStorage HELPERS (fallback) ──────────────
+function getLocalProfiles() {
+  try { return JSON.parse(localStorage.getItem('nutriplan_profiles') || '[]'); }
+  catch { return []; }
+}
+function saveLocalProfile(id, name, forSelf, relName, relation) {
+  const profiles = getLocalProfiles();
+  if (!profiles.find(p => p.id === id)) {
+    profiles.push({ id, name, forSelf, relName: relName||'', relation: relation||'' });
+    localStorage.setItem('nutriplan_profiles', JSON.stringify(profiles));
+  }
+}
+function generateUserId() {
+  return 'user_' + Date.now() + '_' + Math.random().toString(36).slice(2,7);
+}
+
+// ─── SHEET ─────────────────────────────────────────────────
+async function sendToSheet(data) {
+  try {
+    await fetch(SHEET_URL, {
+      method: "POST",
+      mode: "no-cors",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify(data)
+    });
+  } catch(e) { console.warn("Sheet error:", e); }
+}
+
+// ─── FIRESTORE: Save form data ─────────────────────────────
+async function saveToFirestore(formData, accountUid, forSelf, relName, relation) {
+  try {
+    const entry = {
+      ...formData,
+      accountUid: accountUid || null,
+      forSelf: forSelf !== false,
+      relName: relName || '',
+      relation: relation || '',
+      createdAt: serverTimestamp()
+    };
+    // Always save to global submissions collection
+    await setDoc(doc(db, "submissions", formData.userId), entry);
+    // If linked to account, also save reference under the account
+    if (accountUid) {
+      await setDoc(doc(db, "accounts", accountUid, "profiles", formData.userId), {
+        userId: formData.userId,
+        name: formData.name,
+        forSelf: entry.forSelf,
+        relName: entry.relName,
+        relation: entry.relation,
+        timestamp: formData.timestamp
+      });
+    }
+  } catch(e) { console.warn("Firestore error:", e); }
+}
+
+// ─── PENDING FORM DATA (held until account modal done) ─────
+let _pendingFormData = null;
+
+// ─── ACCOUNT MODAL STATE ───────────────────────────────────
+let _isForSelf = true;
+let _relName = '';
+let _relation = '';
+
+window.setRelation = function(type) {
+  _isForSelf = type === 'self';
+  if (type === 'other') {
+    document.getElementById('relation-fields').style.display = 'block';
+    document.getElementById('relation-next-btn').style.display = 'block';
+  } else {
+    document.getElementById('relation-fields').style.display = 'none';
+    document.getElementById('relation-next-btn').style.display = 'block';
+    // If already logged in, wire the "Continue" button to auto-save
+    if (window._autoSaveForCurrentUser) {
+      document.getElementById('relation-next-btn').onclick = window._autoSaveForCurrentUser;
+    }
+  }
+};
+
+window.goToAccountStep = function() {
+  _relName = document.getElementById('rel-name').value.trim();
+  _relation = document.getElementById('rel-relation').value.trim();
+  document.getElementById('acct-step-relation').style.display = 'none';
+  document.getElementById('acct-step-auth').style.display = 'block';
+};
+
+window.switchAuthTab = function(tab) {
+  ['create','login','skip'].forEach(t => {
+    document.getElementById('tab-'+t)?.classList.toggle('active', t===tab);
+    document.getElementById('auth-'+t === 'auth-skip' ? 'auth-skip' : 'auth-'+t)?.style && (document.getElementById(t==='skip'?'auth-skip':'auth-'+t).style.display = t===tab?'block':'none');
+  });
+  document.getElementById('auth-create').style.display = tab==='create'?'block':'none';
+  document.getElementById('auth-login').style.display = tab==='login'?'block':'none';
+  document.getElementById('auth-skip').style.display = tab==='skip'?'block':'none';
+};
+
+window.createAccount = async function() {
+  const phone = document.getElementById('acct-phone').value.trim();
+  const pass = document.getElementById('acct-pass').value;
+  const pass2 = document.getElementById('acct-pass2').value;
+  const errEl = document.getElementById('acct-err');
+  errEl.style.display = 'none';
+
+  if (!/^\d{10}$/.test(phone)) { errEl.textContent = 'Enter a valid 10-digit phone number'; errEl.style.display='block'; return; }
+  if (pass.length < 6) { errEl.textContent = 'Password must be at least 6 characters'; errEl.style.display='block'; return; }
+  if (pass !== pass2) { errEl.textContent = 'Passwords do not match'; errEl.style.display='block'; return; }
+
+  const email = `91${phone}@nutriplan.app`;
+  try {
+    const cred = await createUserWithEmailAndPassword(auth, email, pass);
+    const uid = cred.user.uid;
+    // Save account info in Firestore
+    await setDoc(doc(db, "accounts", uid), { phone: `+91${phone}`, createdAt: serverTimestamp() });
+    // Save profile data linked to account
+    if (_pendingFormData) {
+      await saveToFirestore(_pendingFormData, uid, _isForSelf, _relName, _relation);
+      saveLocalProfile(_pendingFormData.userId, _pendingFormData.name, _isForSelf, _relName, _relation);
+    }
+    localStorage.setItem('nutriplan_uid', uid);
+    localStorage.setItem('nutriplan_phone', `+91${phone}`);
+    showAccountDone('Account Created! 🎉', 'Your profile is saved. Sign in anytime from the Profiles page.');
+  } catch(e) {
+    if (e.code === 'auth/email-already-in-use') {
+      errEl.textContent = 'This phone number already has an account. Use "Sign In" tab.';
+    } else {
+      errEl.textContent = e.message;
+    }
+    errEl.style.display = 'block';
+  }
+};
+
+window.signInAndSave = async function() {
+  const phone = document.getElementById('login-phone').value.trim();
+  const pass = document.getElementById('login-pass').value;
+  const errEl = document.getElementById('login-err');
+  errEl.style.display = 'none';
+
+  const email = `91${phone}@nutriplan.app`;
+  try {
+    const cred = await signInWithEmailAndPassword(auth, email, pass);
+    const uid = cred.user.uid;
+    if (_pendingFormData) {
+      await saveToFirestore(_pendingFormData, uid, _isForSelf, _relName, _relation);
+      saveLocalProfile(_pendingFormData.userId, _pendingFormData.name, _isForSelf, _relName, _relation);
+    }
+    localStorage.setItem('nutriplan_uid', uid);
+    localStorage.setItem('nutriplan_phone', `+91${phone}`);
+    showAccountDone('Signed In! ✅', 'Profile linked to your account successfully.');
+  } catch(e) {
+    if (e.code === 'auth/invalid-credential' || e.code === 'auth/wrong-password') {
+      errEl.textContent = 'Incorrect phone number or password.';
+    } else {
+      errEl.textContent = e.message;
+    }
+    errEl.style.display = 'block';
+  }
+};
+
+window.saveLocallyAndClose = function() {
+  if (_pendingFormData) {
+    saveToFirestore(_pendingFormData, null, _isForSelf, _relName, _relation);
+    saveLocalProfile(_pendingFormData.userId, _pendingFormData.name, _isForSelf, _relName, _relation);
+  }
+  showAccountDone('Saved Locally', 'Profile saved on this browser. Create an account anytime from the Profiles page.');
+};
+
+window.skipAccount = function() {
+  // Still save to Firestore without account link
+  if (_pendingFormData) {
+    saveToFirestore(_pendingFormData, null, _isForSelf, _relName, _relation);
+    saveLocalProfile(_pendingFormData.userId, _pendingFormData.name, _isForSelf, _relName, _relation);
+  }
+  document.getElementById('accountModal').style.display = 'none';
+  _pendingFormData = null;
+};
+
+function showAccountDone(title, msg) {
+  document.getElementById('acct-step-relation').style.display = 'none';
+  document.getElementById('acct-step-auth').style.display = 'none';
+  document.getElementById('acct-step-done').style.display = 'block';
+  document.getElementById('acct-done-title').textContent = title;
+  document.getElementById('acct-done-msg').textContent = msg;
+  _pendingFormData = null;
+}
+
+function openAccountModal(formData) {
+  _pendingFormData = formData;
+  _isForSelf = true;
+  _relName = ''; _relation = '';
+
+  // If user already signed in → skip auth, just show relation step then auto-save
+  const currentUser = auth.currentUser;
+
+  document.getElementById('acct-step-relation').style.display = 'block';
+  document.getElementById('acct-step-auth').style.display = 'none';
+  document.getElementById('acct-step-done').style.display = 'none';
+  document.getElementById('relation-fields').style.display = 'none';
+  document.getElementById('relation-next-btn').style.display = 'none';
+  document.getElementById('acct-err').style.display = 'none';
+  document.getElementById('login-err').style.display = 'none';
+  document.getElementById('accountModal').style.display = 'flex';
+
+  if (currentUser) {
+    // Already logged in — override "Continue →" button to auto-save
+    document.getElementById('relation-next-btn').onclick = async function() {
+      _relName = document.getElementById('rel-name').value.trim();
+      _relation = document.getElementById('rel-relation').value.trim();
+      await saveToFirestore(_pendingFormData, currentUser.uid, _isForSelf, _relName, _relation);
+      saveLocalProfile(_pendingFormData.userId, _pendingFormData.name, _isForSelf, _relName, _relation);
+      const phone = currentUser.email.replace('@nutriplan.app','').replace(/^91/,'+91 ');
+      showAccountDone('Profile Saved! ✅', `Linked to your account (${phone}).`);
+    };
+    // For self path — override setRelation to wire save directly
+    window._autoSaveForCurrentUser = async function() {
+      await saveToFirestore(_pendingFormData, currentUser.uid, _isForSelf, _relName, _relation);
+      saveLocalProfile(_pendingFormData.userId, _pendingFormData.name, _isForSelf, _relName, _relation);
+      const phone = currentUser.email.replace('@nutriplan.app','').replace(/^91/,'+91 ');
+      showAccountDone('Profile Saved! ✅', `Linked to your account (${phone}).`);
+    };
+  } else {
+    window._autoSaveForCurrentUser = null;
+    document.getElementById('relation-next-btn').onclick = window.goToAccountStep;
+    // Reset to create tab
+    ['create','login','skip'].forEach(t => document.getElementById('tab-'+t)?.classList.remove('active'));
+    document.getElementById('tab-create')?.classList.add('active');
+    document.getElementById('auth-create').style.display = 'block';
+    document.getElementById('auth-login').style.display = 'none';
+    document.getElementById('auth-skip').style.display = 'none';
+  }
+}
+
+// ─── PROGRESS ──────────────────────────────────────────────
+function setProgress(step) {
+  const labels = ['Step 1 of 4 — Your Body Metrics','Step 2 of 4 — Health Info','Step 3 of 4 — Preferences','Step 4 of 4 — Symptoms & Submit'];
+  document.getElementById('progress-label').textContent = labels[step-1];
+  for(let i=1;i<=4;i++) document.getElementById('ps'+i).classList.toggle('done', i<=step);
+}
+setProgress(1);
+
+// ─── HEIGHT MODAL ──────────────────────────────────────────
+function switchHcbTab(tab, panel) {
+  document.querySelectorAll('.hcb-tab').forEach(t => t.classList.remove('active'));
+  tab.classList.add('active');
+  document.getElementById('hcb-panel-ft-in').style.display = panel === 'ft-in' ? '' : 'none';
+  document.getElementById('hcb-panel-in').style.display  = panel === 'in'    ? '' : 'none';
+}
+function convertModalFtIn() {
+  const ft = parseFloat(document.getElementById('modal-ft').value) || 0;
+  const inch = parseFloat(document.getElementById('modal-in').value) || 0;
+  const cm = Math.round((ft * 30.48) + (inch * 2.54));
+  document.getElementById('modal-result').textContent = (ft||inch) ? cm : '—';
+}
+function convertInchOnly() {
+  const inch = parseFloat(document.getElementById('hcb-inch-only').value);
+  const cm = Math.round(inch * 2.54);
+  document.getElementById('hcb-inch-result').textContent = (!isNaN(cm)&&inch>0) ? cm : '—';
+}
+function openHeightModal() { document.getElementById('heightModal').style.display = 'flex'; }
+function closeHeightModal() { document.getElementById('heightModal').style.display = 'none'; }
+function applyHeight() {
+  const val = document.getElementById('modal-result').textContent;
+  if(val && val !== '—') {
+    document.getElementById('inp-height').value = val;
+    closeHeightModal();
+  }
+}
+function useHcbValue(resultId) {
+  const val = document.getElementById(resultId).textContent;
+  if(val && val !== '—') {
+    document.getElementById('inp-height').value = val;
+    document.getElementById('fg-height').classList.remove('has-error');
+    closeHeightModal();
+  }
+}
+
+// ─── MEASURE MODAL (Waist / Hip / Neck) ───────────────────
+let _measureTarget = null; // which field to fill: 'waist' | 'hip' | 'neck'
+
+const measureConfig = {
+  waist: { title: 'Waist Converter',    inputId: 'inp-waist', placeholder: '32' },
+  hip:   { title: 'Hip Converter',      inputId: 'inp-hip',   placeholder: '38' },
+  neck:  { title: 'Neck Converter',     inputId: 'inp-neck',  placeholder: '15' },
+};
+
+function openMeasureModal(target) {
+  _measureTarget = target;
+  const cfg = measureConfig[target];
+  document.getElementById('measure-modal-title').textContent = cfg.title;
+  document.getElementById('measure-inch-input').placeholder = cfg.placeholder;
+  document.getElementById('measure-inch-input').value = '';
+  document.getElementById('measure-cm-preview').value = '';
+  document.getElementById('measure-modal-result').textContent = '—';
+  document.getElementById('measureModal').style.display = 'flex';
+  setTimeout(() => document.getElementById('measure-inch-input').focus(), 80);
+}
+
+function closeMeasureModal() {
+  document.getElementById('measureModal').style.display = 'none';
+  _measureTarget = null;
+}
+
+function convertMeasureInch() {
+  const inch = parseFloat(document.getElementById('measure-inch-input').value);
+  if (!isNaN(inch) && inch > 0) {
+    const cm = Math.round(inch * 2.54 * 10) / 10; // 1 decimal
+    document.getElementById('measure-cm-preview').value = cm;
+    document.getElementById('measure-modal-result').textContent = cm;
+  } else {
+    document.getElementById('measure-cm-preview').value = '';
+    document.getElementById('measure-modal-result').textContent = '—';
+  }
+}
+
+function applyMeasure() {
+  const val = document.getElementById('measure-modal-result').textContent;
+  if (!_measureTarget || val === '—') return;
+  const cfg = measureConfig[_measureTarget];
+  document.getElementById(cfg.inputId).value = val;
+  closeMeasureModal();
+}
+
+// Close modals on overlay click
+document.getElementById('measureModal').addEventListener('click', function(e) {
+  if (e.target === this) closeMeasureModal();
+});
+document.getElementById('heightModal').addEventListener('click', function(e) {
+  if (e.target === this) closeHeightModal();
+});
+
+// ─── FORM UTILS ────────────────────────────────────────────
+function selectTimeChip(el) {
+  document.querySelectorAll('#time-window-chips .time-chip').forEach(c => c.classList.remove('active'));
+  el.classList.add('active');
+  document.getElementById('eat-window-val').value = el.dataset.value;
+}
+
+function validate() {
+  const fields = [
+    {id:'fg-name',    inp:'inp-name',    check: v=>v.trim().length>0},
+    {id:'fg-age',     inp:'inp-age',     check: v=>v>=5&&v<=110},
+    {id:'fg-gender',  inp:'inp-gender',  check: v=>v!=''},
+    {id:'fg-height',  inp:'inp-height',  check: v=>v>=100&&v<=250},
+    {id:'fg-weight',  inp:'inp-weight',  check: v=>v>=20&&v<=300},
+    {id:'fg-activity',inp:'inp-activity',check: v=>v!=''},
+    {id:'fg-waist',   inp:'inp-waist',   check: v=>v>=40&&v<=200},
+    {id:'fg-neck',    inp:'inp-neck',    check: v=>v>=20&&v<=80},
+  ];
+  let ok = true;
+  fields.forEach(f => {
+    const fg = document.getElementById(f.id);
+    const valid = f.check(document.getElementById(f.inp).value);
+    fg.classList.toggle('has-error', !valid);
+    if(!valid) ok = false;
+  });
+  return ok;
+}
+
+// ─── CALCULATIONS ──────────────────────────────────────────
+function calcBMI(wt,ht) { return (wt/((ht/100)**2)).toFixed(1); }
+function bmiCategory(b) { if(b<18.5) return 'Underweight'; if(b<25) return 'Normal weight'; if(b<30) return 'Overweight'; return 'Obese'; }
+function bmiColor(b) { if(b<18.5) return '#5bc8f5'; if(b<25) return '#60d394'; if(b<30) return '#f4a742'; return '#e74c3c'; }
+function bmiToBarPct(bmi) { const MIN=15,RANGE=25; const c=Math.min(40,Math.max(15,parseFloat(bmi))); return ((c-MIN)/RANGE*100).toFixed(1)+'%'; }
+function calcBodyFat(gender,bmi,age) { const sex=gender==='Female'?1:0; return Math.max(5,(1.20*bmi+0.23*age-10.8*sex-5.4)).toFixed(1); }
+function calcCalories(gender,wt,ht,age,activity) { let bmr=gender==='Female'?655+9.6*wt+1.8*ht-4.7*age:66+13.7*wt+5*ht-6.8*age; return Math.round(bmr*(parseFloat(activity)||1.2)); }
+
+// ─── GENERATE RESULT ───────────────────────────────────────
+function generateResult() {
+  const ss = document.getElementById('success-section');
+  if(ss){ ss.classList.remove('revealed'); ss.style.display='none'; }
+  const btn = document.getElementById('submitBtn');
+  if(btn){ btn.disabled=false; btn.textContent="Submit My Plan Request"; btn.style.opacity="1"; }
+
+  if(!validate()){ document.querySelector('.has-error')?.scrollIntoView({behavior:'smooth',block:'center'}); return; }
+
+  const wt=parseFloat(document.getElementById('inp-weight').value);
+  const ht=parseFloat(document.getElementById('inp-height').value);
+  const age=parseFloat(document.getElementById('inp-age').value);
+  const gender=document.getElementById('inp-gender').value;
+  const activity=document.getElementById('inp-activity').value;
+  const bmi=calcBMI(wt,ht); const bmiNum=parseFloat(bmi);
+  const cat=bmiCategory(bmiNum); const color=bmiColor(bmiNum);
+  const fat=calcBodyFat(gender,bmiNum,age);
+  const cal=calcCalories(gender,wt,ht,age,activity);
+
+  const bmiEl=document.getElementById('r-bmi'); bmiEl.textContent=bmi; bmiEl.style.color=color;
+  document.getElementById('r-bmi-cat').textContent=cat; document.getElementById('r-bmi-cat').style.color=color;
+  const marker=document.getElementById('bmi-marker'); marker.style.left=bmiToBarPct(bmiNum); marker.style.borderColor=color;
+  document.getElementById('bmi-cat-label').textContent=cat; document.getElementById('bmi-cat-label').style.color=color;
+  document.getElementById('r-fat').textContent=fat+'%';
+  document.getElementById('r-fat-cat').textContent=parseFloat(fat)<25?'Healthy range':'Above average';
+  document.getElementById('r-cal').textContent=cal;
+
+  ['results-section','health-section','prefs-section','symptoms-section'].forEach((id,i)=>{
+    setTimeout(()=>{
+      const el=document.getElementById(id);
+      el.style.display='block';
+      setTimeout(()=>el.classList.add('revealed'),20);
+    },i*160);
+  });
+
+  setProgress(2);
+  setTimeout(()=>document.getElementById('results-section').scrollIntoView({behavior:'smooth',block:'start'}),400);
+}
+
+// ─── ACCORDION / CHIPS ─────────────────────────────────────
+function toggleAccordion(h){ h.classList.toggle('open'); h.nextElementSibling.classList.toggle('open'); }
+function toggleChip(el){ el.classList.toggle('active'); }
+function ynToggle(btn,type){ btn.parentElement.querySelectorAll('.yn-btn').forEach(b=>b.classList.remove('active')); btn.classList.add('active'); const d=document.getElementById('drink-opts'); if(d) d.style.display=type==='yes'?'block':'none'; }
+function toggleHealthDD(){ const l=document.getElementById('health-dd-list'),a=document.getElementById('health-dd-arrow'); l.classList.toggle('open'); a.textContent=l.classList.contains('open')?'▴':'▾'; }
+function toggleOtherInput(cb){ const inp=document.getElementById('other-condition-input'); inp.style.display=cb.checked?'block':'none'; if(!cb.checked){ inp.value=''; selectedConditions.delete('Other'); selectedConditions.delete(inp.dataset.val||''); renderTags(); } }
+function updateOtherCondition(inp){ const prev=inp.dataset.val; if(prev) selectedConditions.delete(prev); if(inp.value.trim()){ const v=inp.value.trim(); inp.dataset.val=v; selectedConditions.add(v); } renderTags(); }
+
+const selectedConditions=new Set();
+function handleCondition(cb){ if(cb.value==='Other') return; cb.checked?selectedConditions.add(cb.value):selectedConditions.delete(cb.value); renderTags(); }
+function renderTags(){ const c=document.getElementById('conditions-tags'); c.innerHTML=''; selectedConditions.forEach(v=>{ const t=document.createElement('div'); t.className='tag'; t.innerHTML=`${v}<span class="tag-x" onclick="removeCondition('${v.replace(/'/g,"\\'")}')">x</span>`; c.appendChild(t); }); }
+function removeCondition(v){ selectedConditions.delete(v); const cb=document.querySelector(`#health-dd-list input[value="${v}"]`); if(cb) cb.checked=false; renderTags(); }
+
+// ─── GENDER TOGGLE ─────────────────────────────────────────
+document.getElementById('inp-gender').addEventListener('change', function () {
+  const femaleRow = document.getElementById('female-extra-row');
+  femaleRow.style.display = this.value === 'Female' ? 'grid' : 'none';
+  if(this.value !== 'Female'){ document.getElementById('inp-hip').value=''; document.getElementById('inp-preg').value=''; }
+});
+
+// ─── SUBMIT FORM ───────────────────────────────────────────
+async function submitForm() {
+  const btn = document.getElementById('submitBtn');
+  btn.disabled = true; btn.textContent = 'Submitting…'; btn.style.opacity = '0.7'; btn.style.cursor = 'not-allowed';
+
+  const g = id => document.getElementById(id);
+  const chips = sel => [...document.querySelectorAll(sel+'.active')].map(c=>c.textContent.trim());
+
+  const userId = generateUserId();
+  const userName = g('inp-name').value.trim();
+
+  const formData = {
+    userId,
+    timestamp: new Date().toLocaleString('en-IN',{timeZone:'Asia/Kolkata'}),
+    name: userName,
+    age: g('inp-age').value,
+    gender: g('inp-gender').value,
+    height_cm: g('inp-height').value,
+    weight_kg: g('inp-weight').value,
+    activity: g('inp-activity').options[g('inp-activity').selectedIndex]?.text||'',
+    waist_cm: g('inp-waist').value,
+    hip_cm: g('inp-hip').value,
+    neck_cm: g('inp-neck').value,
+    pregnant_lactating: g('inp-preg').value,
+    phone: g('inp-phone').value,
+    email: g('inp-email').value,
+    bmi: g('r-bmi').textContent,
+    bmi_category: g('r-bmi-cat').textContent,
+    body_fat: g('r-fat').textContent,
+    daily_calories: g('r-cal').textContent,
+    health_conditions: [...selectedConditions].join(', '),
+    allergies: g('inp-allergies').value,
+    meals_per_day: g('inp-meals').value,
+    diet_preference: g('inp-diet').value,
+    meal_types: chips('#meal-types .chip').join(', '),
+    eating_window: g('eat-window-val').value,
+    morning_drinks: chips('#drink-opts .sub-chip').join(', '),
+    nuts_seeds: chips('#nuts-section .sub-chip').join(', '),
+    fruits: chips('#fruits-section .sub-chip').join(', '),
+    vegetables: chips('#veggies-section .sub-chip').join(', '),
+    symptoms: chips('#symptoms-group .chip').join(', '),
+    comments: g('inp-comments').value,
+    whatsapp_consent: g('consent-wa').checked ? 'Yes' : 'No'
+  };
+
+  // Send to Google Sheets
+  await sendToSheet(formData);
+
+  // Hide symptoms section
+  g('symptoms-section').classList.remove('revealed');
+  setTimeout(()=>{ g('symptoms-section').style.display='none'; }, 300);
+
+  // Show success section
+  const ss = g('success-section');
+  ss.style.display = 'block';
+  setTimeout(()=>ss.classList.add('revealed'), 20);
+  setProgress(4);
+  ss.scrollIntoView({behavior:'smooth'});
+
+  clearForm();
+  btn.disabled=false; btn.textContent='Submit My Plan Request'; btn.style.opacity='1'; btn.style.cursor='pointer';
+
+  // Open account modal after short delay
+  setTimeout(() => openAccountModal(formData), 600);
+}
+
+// ─── CLEAR FORM ────────────────────────────────────────────
+function clearForm() {
+  document.querySelectorAll('input,textarea').forEach(el=>{ if(el.type!=='checkbox') el.value=''; else el.checked=false; });
+  document.querySelectorAll('select').forEach(el=>el.selectedIndex=0);
+  document.querySelectorAll('.chip,.sub-chip,.time-chip').forEach(el=>el.classList.remove('active'));
+  document.getElementById('eat-window-val').value='';
+  selectedConditions.clear();
+  document.getElementById('conditions-tags').innerHTML='';
+  ['results-section','health-section','prefs-section','symptoms-section'].forEach(id=>{
+    const el=document.getElementById(id);
+    el.classList.remove('revealed');
+    el.style.display='none';
+  });
+  setProgress(1);
+  window.scrollTo({top:0,behavior:'smooth'});
+}
+
+// ─── ACCORDION / CHIPS ─────────────────────────────────────
+window.toggleAccordion = h=>{ h.classList.toggle('open'); h.nextElementSibling.classList.toggle('open'); };
+window.toggleChip = el=>el.classList.toggle('active');
+window.ynToggle = (btn,type)=>{ btn.parentElement.querySelectorAll('.yn-btn').forEach(b=>b.classList.remove('active')); btn.classList.add('active'); const d=document.getElementById('drink-opts'); if(d) d.style.display=type==='yes'?'block':'none'; };
+window.toggleHealthDD = ()=>{ const l=document.getElementById('health-dd-list'),a=document.getElementById('health-dd-arrow'); l.classList.toggle('open'); a.textContent=l.classList.contains('open')?'▴':'▾'; };
+window.toggleOtherInput = cb=>{ const inp=document.getElementById('other-condition-input'); inp.style.display=cb.checked?'block':'none'; if(!cb.checked){ inp.value=''; selectedConditions.delete('Other'); selectedConditions.delete(inp.dataset.val||''); renderTags(); } };
+window.updateOtherCondition = inp=>{ const prev=inp.dataset.val; if(prev) selectedConditions.delete(prev); if(inp.value.trim()){ const v=inp.value.trim(); inp.dataset.val=v; selectedConditions.add(v); } renderTags(); };
+window.handleCondition = cb=>{ if(cb.value==='Other') return; cb.checked?selectedConditions.add(cb.value):selectedConditions.delete(cb.value); renderTags(); };
+window.removeCondition = v=>{ selectedConditions.delete(v); const cb=document.querySelector(`#health-dd-list input[value="${v}"]`); if(cb) cb.checked=false; renderTags(); };
+window.submitForm = submitForm;
+window.clearForm = clearForm;
+window.generateResult = generateResult;
+window.selectTimeChip = selectTimeChip;
+window.validate = validate;
+window.switchHcbTab = switchHcbTab;
+window.convertModalFtIn = convertModalFtIn;
+window.convertInchOnly = convertInchOnly;
+window.openHeightModal = openHeightModal;
+window.closeHeightModal = closeHeightModal;
+window.applyHeight = applyHeight;
+window.useHcbValue = useHcbValue;
+window.openMeasureModal = openMeasureModal;
+window.closeMeasureModal = closeMeasureModal;
+window.convertMeasureInch = convertMeasureInch;
+window.applyMeasure = applyMeasure;
+</script>
+</body>
+</html>
